@@ -11,3 +11,5 @@ export function createServerApi(event: { fetch: typeof fetch; request: Request }
 		headers: cookie ? { cookie } : {}
 	});
 }
+
+export type ServerApi = ReturnType<typeof createServerApi>;

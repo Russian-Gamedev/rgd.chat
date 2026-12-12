@@ -27,6 +27,7 @@ export function buildProfilePayload(input: {
 	birthDate: string;
 	about: string;
 	links: EditableProfileLink[];
+	profilePublic: boolean;
 }): UpdateProfilePayload {
 	const normalizedBannerAlt = normalizeNullableString(input.bannerAlt);
 
@@ -37,6 +38,7 @@ export function buildProfilePayload(input: {
 	return {
 		bannerAlt: normalizedBannerAlt,
 		birthDate: input.birthDate ? new Date(`${input.birthDate}T00:00:00.000Z`).toISOString() : null,
+		profilePublic: input.profilePublic,
 		info: {
 			about: normalizeNullableString(input.about),
 			links: buildLinksPayload(input.links)

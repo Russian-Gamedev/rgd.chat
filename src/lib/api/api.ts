@@ -14,6 +14,7 @@ import type {
 	MembersStats,
 	MotdListItem,
 	Patron,
+	ProfileVisibilityMap,
 	UpdateProfilePayload,
 	User,
 	UserActivity,
@@ -116,6 +117,15 @@ export function createApi(options: ApiOptions) {
 		},
 		getUser(user: string) {
 			return request<User>(`/users/${user}`);
+		},
+		getProfilesVisibility(ids: string[]): Promise<ProfileVisibilityMap> {
+			if (ids.length === 0) {
+				return Promise.resolve({});
+			}
+
+			const query = new URLSearchParams({ ids: ids.join(',') });
+
+			return request<ProfileVisibilityMap>(`/users/visibility?${query}`);
 		},
 		updateMe(payload: UpdateProfilePayload) {
 			return request<User>('/users/me', {

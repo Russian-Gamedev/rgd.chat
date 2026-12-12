@@ -13,7 +13,9 @@ import DatePicker from '#lib/components/DatePicker.svelte';
 import IconPicker from '#lib/components/IconPicker.svelte';
 import Input from '#lib/components/Input.svelte';
 import Modal from '#lib/components/Modal.svelte';
+import Switch from '#lib/components/Switch.svelte';
 import { showSnackbar } from '#lib/components/snackbar/index';
+import { isProfilePublic } from '#lib/utils/profile';
 
 type EditProfileModalProps = {
 	open: boolean;
@@ -28,6 +30,7 @@ let bannerAlt = $state('');
 let birthDate = $state('');
 let about = $state('');
 let links = $state<EditableProfileLink[]>([]);
+let profilePublic = $state(true);
 let errorMessage = $state('');
 let closeError = $state('');
 let shakeToken = $state(0);
@@ -44,6 +47,11 @@ const isDirty = $derived.by(() => {
 
 	const initialBirthDate = toDateInputValue(user.birthDate);
 	if (birthDate !== initialBirthDate) {
+		return true;
+	}
+
+	const initialProfilePublic = isProfilePublic(user);
+	if (profilePublic !== initialProfilePublic) {
 		return true;
 	}
 
@@ -96,6 +104,7 @@ function resetForm() {
 	birthDate = toDateInputValue(user.birthDate);
 	about = user.info?.about ?? user.about ?? '';
 	links = (user.info?.links ?? []).slice(0, 5).map(toEditableLink);
+	profilePublic = isProfilePublic(user);
 	errorMessage = '';
 	closeError = '';
 	isSubmitting = false;
@@ -139,7 +148,7 @@ async function handleSubmit(event: SubmitEvent) {
 	isSubmitting = true;
 
 	try {
-		const payload = buildProfilePayload({ bannerAlt, birthDate, about, links });
+		const payload = buildProfilePayload({ bannerAlt, birthDate, about, links, profilePublic });
 		const updatedUser = await updateProfile(payload);
 		onSaved(updatedUser);
 		showSnackbar({
@@ -187,6 +196,20 @@ $effect(() => {
     </label>
 
     <DatePicker label="Дата рождения" bind:value={birthDate} />
+
+    <div class="visibility-field">
+      <div class="visibility-text">
+        <span class="visibility-label">Профиль виден другим</span>
+        <span class="hint">
+          Если выключить, страница профиля будет недоступна другим участникам и скрыта из поиска.
+        </span>
+      </div>
+      <Switch
+        checked={profilePublic}
+        label="Показывать профиль другим участникам"
+        onchange={() => (profilePublic = !profilePublic)}
+      />
+    </div>
 
     <label class="field">
       <span>О себе</span>
@@ -281,6 +304,29 @@ $effect(() => {
     color: var(--color-text-secondary);
     font-size: 12px;
     font-weight: 500;
+  }
+
+  .visibility-field {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid #212226;
+    border-radius: 8px;
+    background: var(--color-bg-surface);
+  }
+
+  .visibility-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .visibility-label {
+    font-size: 14px;
+    font-weight: 700;
   }
 
   textarea {

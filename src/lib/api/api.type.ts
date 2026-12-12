@@ -40,6 +40,8 @@ export type Patron = {
 	};
 };
 
+export type ProfileVisibilityMap = Record<string, boolean>;
+
 export type Donation = {
 	username: string;
 	avatar_url: string;
@@ -86,6 +88,7 @@ export type User = {
 	activeStreak: number;
 	maxActiveStreak: number;
 	activityPublic: boolean;
+	profilePublic: boolean;
 	permissions: Permissions;
 	tags: UserTag[];
 };
@@ -164,6 +167,7 @@ export type UpdateProfilePayload = {
 	birthDate?: string | null;
 	info?: UpdateProfileInfo;
 	activityPublic?: boolean;
+	profilePublic?: boolean;
 };
 
 export type ActivityDay = {

@@ -3,9 +3,19 @@ import { definePageMetaTags } from 'svelte-meta-tags';
 import { error } from '@sveltejs/kit';
 
 import type { PageServerLoad } from './$types';
+import type { User } from '#lib/api/api.type';
 import { buildProfileEmbed } from '#lib/discord/component-embed';
-import { createServerApi } from '#lib/server/api';
+import { createServerApi, type ServerApi } from '#lib/server/api';
 import { SITE_URL } from '#lib/site-config';
+import { getProfileRobotsDirective, isOwnProfile } from '#lib/utils/profile';
+
+async function loadPublicProfile(api: ServerApi, slug: string): Promise<User> {
+	try {
+		return await api.getUser(slug);
+	} catch {
+		throw error(404, 'Пользователь не найден');
+	}
+}
 
 export const load: PageServerLoad = async ({ params, depends, parent, request, fetch }) => {
 	depends('user:profile');
@@ -15,9 +25,10 @@ export const load: PageServerLoad = async ({ params, depends, parent, request, f
 
 	const api = createServerApi({ request, fetch });
 
-	const user = await api.getUser(params.slug).catch(() => {
-		throw error(404, 'Пользователь не найден');
-	});
+	let user = auth;
+	if (!user || !isOwnProfile(user, params.slug)) {
+		user = await loadPublicProfile(api, params.slug);
+	}
 
 	const activity = await api.getUserActivity(user.id).catch(() => null);
 
@@ -26,6 +37,7 @@ export const load: PageServerLoad = async ({ params, depends, parent, request, f
 	const pageMetaTags = definePageMetaTags({
 		title,
 		description,
+		robots: getProfileRobotsDirective(user),
 		openGraph: {
 			title,
 			description,

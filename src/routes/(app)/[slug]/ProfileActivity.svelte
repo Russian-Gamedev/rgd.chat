@@ -7,6 +7,7 @@ import Switch from '#lib/components/Switch.svelte';
 import { showSnackbar } from '#lib/components/snackbar/index';
 import Tertiary from '#lib/components/Tertiary.svelte';
 import { formatNumber, formatVoiceDuration } from '#lib/utils/format';
+import { isSameProfile } from '#lib/utils/profile';
 
 type ProfileActivityProps = {
 	user: User;
@@ -25,7 +26,7 @@ let isLoading = $state(false);
 let isToggling = $state(false);
 let isPublicOverride = $state<boolean | null>(null);
 
-const isOwnProfile = $derived(currentUser?.id === user.id);
+const isOwnProfile = $derived(isSameProfile(currentUser, user));
 const activity = $derived(savedActivity ?? initialActivity);
 const isPublic = $derived(isPublicOverride ?? activity?.isPublic ?? user.activityPublic);
 const showGraph = $derived(isOwnProfile || isPublic);

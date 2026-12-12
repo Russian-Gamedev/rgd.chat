@@ -130,13 +130,12 @@ function getBannerColor(banner: string): string | undefined {
   <section class="patrons" aria-label="Список донатеров">
     <div class="top-patrons">
       {#each patrons.slice(0, 3) as patron, index (patron.user.username)}
-        {@const hasProfile = Boolean(patron.user.id)}
         {@const bannerImageUrl = getBannerImageUrl(patron.user.banner)}
         {@const bannerColor = getBannerColor(patron.user.banner)}
 
         <svelte:element
-          this={hasProfile ? 'a' : 'div'}
-          href={hasProfile ? `/${patron.user.username}` : undefined}
+          this={patron.hasProfile ? 'a' : 'div'}
+          href={patron.hasProfile ? `/${patron.user.username}` : undefined}
           class="patron"
         >
           {#if bannerImageUrl}
@@ -174,10 +173,9 @@ function getBannerColor(banner: string): string | undefined {
 
     <div class="regular-patrons">
       {#each patrons.slice(3) as patron (patron.user.username)}
-        {@const hasProfile = Boolean(patron.user.id)}
         <svelte:element
-          this={hasProfile ? 'a' : 'div'}
-          href={hasProfile ? `/${patron.user.username}` : undefined}
+          this={patron.hasProfile ? 'a' : 'div'}
+          href={patron.hasProfile ? `/${patron.user.username}` : undefined}
           class="patron without-banner"
         >
           <div class="content">
