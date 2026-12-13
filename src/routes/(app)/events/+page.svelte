@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { PageProps } from './$types';
-import AddEventModal from './AddEventModal.svelte';
+import EventModal from './EventModal.svelte';
 import { eventNames } from './events.shared';
-import type { GuildEventAuthor } from '#lib/api/api.type';
+import type { GuildEventAuthor, GuildEventListItem } from '#lib/api/api.type';
 import { IconCalendar } from '#lib/assets/icons/index';
 import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 import Button from '#lib/components/Button.svelte';
@@ -12,7 +12,8 @@ let { data }: PageProps = $props();
 
 const eventsList = $derived(data.eventsList ?? null);
 
-let isAddEventOpen = $state(false);
+let isEventModalOpen = $state(false);
+let editEvent = $state<GuildEventListItem | undefined>(undefined);
 let userFilter = $state<string[]>([]);
 let eventFilter = $state<string[]>([]);
 
@@ -54,6 +55,16 @@ const filteredEventsList = $derived(
 					(eventFilter.length === 0 || eventFilter.includes(item.event))
 			)
 );
+
+function openAddModal() {
+	editEvent = undefined;
+	isEventModalOpen = true;
+}
+
+function openEditModal(item: GuildEventListItem) {
+	editEvent = item;
+	isEventModalOpen = true;
+}
 </script>
 
 <Breadcrumb
@@ -75,7 +86,8 @@ const filteredEventsList = $derived(
 
 <p class="description">
   Вы можете добавить свои через кнопку ниже либо в дискорд боте через
-  <code>/event add</code>
+  <code>/event add</code>. Свои шаблоны можно изменить кнопкой «Изменить»
+  в строке таблицы
 </p>
 
 {#snippet userOptionContent(item: SelectOption)}
@@ -99,7 +111,7 @@ const filteredEventsList = $derived(
     </Select>
     <Select options={eventOptions} bind:values={eventFilter} placeholder="Все события" multiple />
   </div>
-  <Button onclick={() => (isAddEventOpen = true)}>Добавить свой</Button>
+  <Button onclick={openAddModal}>Добавить свой</Button>
 </div>
 
 {#if filteredEventsList === null}
@@ -116,6 +128,7 @@ const filteredEventsList = $derived(
           <th>Сообщение</th>
           <th>Срабатываний</th>
           <th>Вероятность</th>
+          <th><span class="visually-hidden">Действия</span></th>
         </tr>
       </thead>
       <tbody>
@@ -146,6 +159,17 @@ const filteredEventsList = $derived(
             >
               {(item.probability * 100).toFixed(2)}%
             </td>
+            <td class="actions-cell">
+              {#if item.author.id === data.authId}
+                <button
+                  type="button"
+                  class="edit-button"
+                  onclick={() => openEditModal(item)}
+                >
+                  Изменить
+                </button>
+              {/if}
+            </td>
           </tr>
         {/each}
       </tbody>
@@ -153,7 +177,11 @@ const filteredEventsList = $derived(
   </div>
 {/if}
 
-<AddEventModal open={isAddEventOpen} onClose={() => (isAddEventOpen = false)} />
+<EventModal
+  open={isEventModalOpen}
+  onClose={() => (isEventModalOpen = false)}
+  {editEvent}
+/>
 
 <style>
   .description + .description {
@@ -278,6 +306,42 @@ const filteredEventsList = $derived(
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     color: var(--color-text-secondary);
+  }
+
+  .actions-cell {
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .edit-button {
+    padding: 5px 10px;
+    border: 1px solid #212226;
+    border-radius: 6px;
+    background: var(--color-bg-surface);
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .edit-button:hover {
+    border-color: var(--color-primary);
+    color: var(--color-text);
+  }
+
+  .edit-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   tbody tr:hover {

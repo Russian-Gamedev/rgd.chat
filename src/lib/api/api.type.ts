@@ -134,12 +134,18 @@ export type GuildEventListItem = {
 	author: GuildEventAuthor;
 };
 
-export type AddEventResponse = {
+export type EventWriteResponse = {
 	id: string;
 	event: GuildEventName;
 	message: string;
 	attachments: string[] | null;
 	balance_after: string;
+};
+
+export type UpdateEventPayload = {
+	event: GuildEventName;
+	message: string;
+	attachments: string[];
 };
 
 export type UserTag = {

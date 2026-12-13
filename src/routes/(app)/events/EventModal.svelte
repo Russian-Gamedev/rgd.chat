@@ -1,19 +1,32 @@
 <script lang="ts">
-import { addEvent } from './AddEventModal.api';
+import { addEvent, updateEvent } from './EventModal.api';
 import { dynamicTokens, eventNames, eventParams, isGuildEventName } from './events.shared';
 import { extractTemplateParams, renderTemplate, validateTemplate } from './template';
-import type { GuildEventName } from '#lib/api/api.type';
+import type { GuildEventListItem, GuildEventName } from '#lib/api/api.type';
 import Button from '#lib/components/Button.svelte';
 import Modal from '#lib/components/Modal.svelte';
 import { showSnackbar } from '#lib/components/snackbar/index';
 import { COINS_TOP } from '#lib/site-config';
 
-type AddEventModalProps = {
+type EventModalProps = {
 	open: boolean;
 	onClose: () => void;
+	/** Шаблон для редактирования; без него модалка работает в режиме добавления. */
+	editEvent?: GuildEventListItem;
 };
 
-let { open, onClose }: AddEventModalProps = $props();
+type EventFormState = {
+	event: GuildEventName;
+	message: string;
+	attachments: string;
+};
+
+const CREATE_COST = 10_000;
+const UPDATE_COST = CREATE_COST / 2;
+
+const EMPTY_FORM: EventFormState = { event: 'member_join', message: '', attachments: '' };
+
+let { open, onClose, editEvent }: EventModalProps = $props();
 
 let eventName = $state<GuildEventName>('member_join');
 let message = $state('');
@@ -25,6 +38,8 @@ let closeError = $state('');
 let isSubmitting = $state(false);
 let shakeToken = $state(0);
 
+let initial = $state<EventFormState>({ ...EMPTY_FORM });
+
 const MAX_ATTACHMENTS = 10;
 const attachmentList = $derived(
 	attachments
@@ -33,7 +48,22 @@ const attachmentList = $derived(
 		.filter((line) => line.length > 0)
 );
 const invalidAttachments = $derived(attachmentList.filter((url) => !/^https?:\/\//i.test(url)));
-const isDirty = $derived(message.trim().length > 0 || attachments.trim().length > 0);
+const isDirty = $derived(
+	message !== initial.message || attachments !== initial.attachments || eventName !== initial.event
+);
+const isEditing = $derived(editEvent !== undefined);
+const title = $derived(isEditing ? 'Редактировать событие' : 'Добавить событие');
+const costText = $derived(
+	isEditing
+		? `Изменение события — ${UPDATE_COST.toLocaleString('ru-RU')} монет`
+		: `Добавление события — ${CREATE_COST.toLocaleString('ru-RU')} монет`
+);
+const submitLabel = $derived.by(() => {
+	if (isSubmitting) {
+		return isEditing ? 'Сохранение...' : 'Добавление...';
+	}
+	return isEditing ? 'Сохранить' : 'Добавить';
+});
 const templateParams = $derived(extractTemplateParams(message));
 const preview = $derived.by(() => {
 	const base = renderTemplate(message, paramValues) || message;
@@ -41,9 +71,17 @@ const preview = $derived.by(() => {
 });
 
 function resetForm() {
-	eventName = 'member_join';
-	message = '';
-	attachments = '';
+	const base: EventFormState = editEvent
+		? {
+				event: editEvent.event,
+				message: editEvent.message,
+				attachments: editEvent.attachments?.join('\n') ?? ''
+			}
+		: EMPTY_FORM;
+	initial = base;
+	eventName = base.event;
+	message = base.message;
+	attachments = base.attachments;
 	paramValues = {};
 	errorMessage = '';
 	closeError = '';
@@ -113,14 +151,20 @@ async function handleSubmit(event: SubmitEvent) {
 	}
 
 	try {
-		const result = await addEvent(eventName, message.trim(), attachmentList);
+		const result = editEvent
+			? await updateEvent(editEvent.id, {
+					event: eventName,
+					message: message.trim(),
+					attachments: attachmentList
+				})
+			: await addEvent(eventName, message.trim(), attachmentList);
 		showSnackbar({
-			message: `Событие добавлено. Баланс: ${Number(result.balance_after).toLocaleString('ru-RU')}`,
+			message: `${isEditing ? 'Событие обновлено' : 'Событие добавлено'}. Баланс: ${Number(result.balance_after).toLocaleString('ru-RU')}`,
 			variant: 'success'
 		});
 		onClose();
 	} catch (error) {
-		errorMessage = error instanceof Error ? error.message : 'Не удалось добавить событие.';
+		errorMessage = error instanceof Error ? error.message : 'Не удалось сохранить событие.';
 		shakeToken += 1;
 	} finally {
 		isSubmitting = false;
@@ -140,7 +184,7 @@ $effect(() => {
 });
 </script>
 
-<Modal {open} title="Добавить событие" onClose={requestClose} {shakeToken}>
+<Modal {open} {title} onClose={requestClose} {shakeToken}>
   <form class="event-form" onsubmit={handleSubmit}>
     {#if closeError}
       <p class="error" role="alert">{closeError}</p>
@@ -230,7 +274,7 @@ $effect(() => {
 
     <p class="cost">
       <img class="coin" src={COINS_TOP} alt="" />
-      Стоимость добавления — 10 000 монет
+      {costText}
     </p>
 
     <div class="actions">
@@ -246,7 +290,7 @@ $effect(() => {
         type="submit"
         disabled={isSubmitting || !isDirty}
       >
-        {isSubmitting ? "Добавление..." : "Добавить"}
+        {submitLabel}
       </Button>
     </div>
 
