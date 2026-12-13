@@ -2,8 +2,15 @@
 import type { PageProps } from './$types';
 import EventModal from './EventModal.svelte';
 import { eventNames } from './events.shared';
+import {
+	type EventSortState,
+	nextSort,
+	type SortColumn,
+	sortAriaValue,
+	sortEvents
+} from './sorting';
 import type { GuildEventAuthor, GuildEventListItem } from '#lib/api/api.type';
-import { IconCalendar } from '#lib/assets/icons/index';
+import { IconCalendar, IconChevronDown } from '#lib/assets/icons/index';
 import Breadcrumb from '#lib/components/Breadcrumb.svelte';
 import Button from '#lib/components/Button.svelte';
 import Select, { type SelectOption } from '#lib/components/Select.svelte';
@@ -16,6 +23,7 @@ let isEventModalOpen = $state(false);
 let editEvent = $state<GuildEventListItem | undefined>(undefined);
 let userFilter = $state<string[]>([]);
 let eventFilter = $state<string[]>([]);
+let sortState = $state<EventSortState>({ column: null, direction: 'asc' });
 
 const userOptions = $derived.by(() => {
 	if (eventsList === null) {
@@ -56,6 +64,13 @@ const filteredEventsList = $derived(
 			)
 );
 
+const visibleEventsList = $derived.by(() => {
+	if (filteredEventsList === null) {
+		return null;
+	}
+	return sortEvents(filteredEventsList, sortState);
+});
+
 function openAddModal() {
 	editEvent = undefined;
 	isEventModalOpen = true;
@@ -64,6 +79,10 @@ function openAddModal() {
 function openEditModal(item: GuildEventListItem) {
 	editEvent = item;
 	isEventModalOpen = true;
+}
+
+function toggleSort(column: SortColumn) {
+	sortState = nextSort(sortState, column);
 }
 </script>
 
@@ -102,6 +121,24 @@ function openEditModal(item: GuildEventListItem) {
   <span class="option-label">{author.username}</span>
 {/snippet}
 
+{#snippet sortableHeader(column: SortColumn, label: string)}
+  <th aria-sort={sortAriaValue(sortState, column)}>
+    <button
+      type="button"
+      class="sort-button"
+      class:active={sortState.column === column}
+      onclick={() => toggleSort(column)}
+    >
+      {label}
+      {#if sortState.column === column}
+        <span class="sort-icon" class:asc={sortState.direction === 'asc'} aria-hidden="true">
+          <IconChevronDown />
+        </span>
+      {/if}
+    </button>
+  </th>
+{/snippet}
+
 <div class="actions">
   <div class="filters">
     <Select options={userOptions} bind:values={userFilter} placeholder="Все пользователи">
@@ -114,25 +151,25 @@ function openEditModal(item: GuildEventListItem) {
   <Button onclick={openAddModal}>Добавить свой</Button>
 </div>
 
-{#if filteredEventsList === null}
+{#if visibleEventsList === null}
   <p>Не удалось загрузить список событий.</p>
-{:else if filteredEventsList.length === 0}
+{:else if visibleEventsList.length === 0}
   <p>События не найдены.</p>
 {:else}
   <div class="table-wrapper">
     <table>
       <thead>
         <tr>
-          <th>Пользователь</th>
-          <th>Событие</th>
-          <th>Сообщение</th>
-          <th>Срабатываний</th>
-          <th>Вероятность</th>
+          {@render sortableHeader("user", "Пользователь")}
+          {@render sortableHeader("event", "Событие")}
+          {@render sortableHeader("message", "Сообщение")}
+          {@render sortableHeader("triggered", "Срабатываний")}
+          {@render sortableHeader("probability", "Вероятность")}
           <th><span class="visually-hidden">Действия</span></th>
         </tr>
       </thead>
       <tbody>
-        {#each filteredEventsList as item (item.id)}
+        {#each visibleEventsList as item (item.id)}
           <tr>
             <td>
               <div class="user-cell">
@@ -308,6 +345,43 @@ function openEditModal(item: GuildEventListItem) {
     color: var(--color-text-secondary);
   }
 
+  .sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sort-button:hover,
+  .sort-button.active {
+    color: var(--color-text);
+  }
+
+  .sort-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .sort-icon {
+    display: inline-flex;
+  }
+
+  .sort-icon :global(svg) {
+    width: 12px;
+    height: 12px;
+    transition: transform 200ms ease;
+  }
+
+  .sort-icon.asc :global(svg) {
+    transform: rotate(180deg);
+  }
+
   .actions-cell {
     white-space: nowrap;
     text-align: right;
@@ -346,5 +420,11 @@ function openEditModal(item: GuildEventListItem) {
 
   tbody tr:hover {
     background-color: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sort-icon :global(svg) {
+      transition: none;
+    }
   }
 </style>
