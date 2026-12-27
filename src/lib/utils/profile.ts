@@ -12,6 +12,12 @@ export function isValidProfileSlug(slug: string): boolean {
 	return PROFILE_SLUG_RE.test(slug);
 }
 
+// Дефолтная аватарка Discord: индекс выбирается по id пользователя.
+export function defaultAvatarUrl(userId: string): string {
+	const index = (BigInt(userId) >> 22n) % 6n;
+	return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
+}
+
 export function isOwnProfile(user: ProfileIdentity | null | undefined, slug: string): boolean {
 	if (!user) {
 		return false;

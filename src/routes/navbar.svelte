@@ -19,6 +19,7 @@ import {
 } from '#lib/assets/icons/index';
 import Button from '#lib/components/Button.svelte';
 import CoinsBadge from '#lib/components/CoinsBadge.svelte';
+import { defaultAvatarUrl } from '#lib/utils/profile';
 
 let isCollapsed = $state(false);
 
@@ -197,6 +198,11 @@ onMount(() => {
           class="user-avatar"
           src={authUser.avatarUrl}
           alt={authUser.nickname ?? authUser.username}
+          onerror={(event) => {
+            (event.currentTarget as HTMLImageElement).src = defaultAvatarUrl(
+              authUser.id
+            );
+          }}
         />
         <span class="user-username"
           >{authUser.nickname ?? authUser.username}</span
