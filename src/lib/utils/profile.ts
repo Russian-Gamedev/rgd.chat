@@ -4,6 +4,14 @@ type ProfileIdentity = Pick<User, 'id' | 'username'>;
 type ProfileId = Pick<User, 'id'>;
 type ProfilePrivacy = Pick<User, 'profilePublic'>;
 
+// Discord username contract: 2–32 chars of [a-z0-9_.] without consecutive
+// dots. Snowflake ids satisfy the same pattern.
+const PROFILE_SLUG_RE = /^(?!.*?\.{2,})[a-z0-9_.]{2,32}$/i;
+
+export function isValidProfileSlug(slug: string): boolean {
+	return PROFILE_SLUG_RE.test(slug);
+}
+
 export function isOwnProfile(user: ProfileIdentity | null | undefined, slug: string): boolean {
 	if (!user) {
 		return false;

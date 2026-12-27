@@ -7,7 +7,7 @@ import type { User } from '#lib/api/api.type';
 import { buildProfileEmbed } from '#lib/discord/component-embed';
 import { createServerApi, type ServerApi } from '#lib/server/api';
 import { SITE_URL } from '#lib/site-config';
-import { getProfileRobotsDirective, isOwnProfile } from '#lib/utils/profile';
+import { getProfileRobotsDirective, isOwnProfile, isValidProfileSlug } from '#lib/utils/profile';
 
 async function loadPublicProfile(api: ServerApi, slug: string): Promise<User> {
 	try {
@@ -19,6 +19,10 @@ async function loadPublicProfile(api: ServerApi, slug: string): Promise<User> {
 
 export const load: PageServerLoad = async ({ params, depends, parent, request, fetch }) => {
 	depends('user:profile');
+
+	if (!isValidProfileSlug(params.slug)) {
+		throw error(404, 'Пользователь не найден');
+	}
 
 	const { auth } = await parent();
 	const currentUser = auth;
