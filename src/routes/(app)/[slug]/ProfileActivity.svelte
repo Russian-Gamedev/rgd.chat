@@ -3,9 +3,11 @@ import { updateProfile } from './EditProfileModal.api';
 import { createApi } from '#lib/api/api';
 import type { User, UserActivity } from '#lib/api/api.type';
 import ActivityGraph from '#lib/components/ActivityGraph.svelte';
+import Switch from '#lib/components/Switch.svelte';
 import { showSnackbar } from '#lib/components/snackbar/index';
 import Tertiary from '#lib/components/Tertiary.svelte';
 import { formatNumber, formatVoiceDuration } from '#lib/utils/format';
+import { isSameProfile } from '#lib/utils/profile';
 
 type ProfileActivityProps = {
 	user: User;
@@ -24,7 +26,7 @@ let isLoading = $state(false);
 let isToggling = $state(false);
 let isPublicOverride = $state<boolean | null>(null);
 
-const isOwnProfile = $derived(currentUser?.id === user.id);
+const isOwnProfile = $derived(isSameProfile(currentUser, user));
 const activity = $derived(savedActivity ?? initialActivity);
 const isPublic = $derived(isPublicOverride ?? activity?.isPublic ?? user.activityPublic);
 const showGraph = $derived(isOwnProfile || isPublic);
@@ -86,18 +88,12 @@ async function toggleVisibility() {
 			{#if isOwnProfile}
 				<label class="visibility">
 					<span>График виден другим</span>
-					<button
-						type="button"
-						class="switch"
-						class:on={isPublic}
-						role="switch"
-						aria-checked={isPublic}
-						aria-label="Показывать график активности другим"
-						onclick={toggleVisibility}
+					<Switch
+						checked={isPublic}
+						label="Показывать график активности другим"
+						onchange={toggleVisibility}
 						disabled={isToggling}
-					>
-						<span class="knob"></span>
-					</button>
+					/>
 				</label>
 			{/if}
 		</div>
@@ -164,42 +160,6 @@ async function toggleVisibility() {
 		color: var(--color-text-secondary);
 		cursor: pointer;
 		user-select: none;
-	}
-
-	.switch {
-		position: relative;
-		width: 40px;
-		height: 22px;
-		border: none;
-		border-radius: 999px;
-		background-color: color-mix(in srgb, var(--color-text) 15%, var(--color-bg-surface));
-		cursor: pointer;
-		transition: background-color 150ms;
-		padding: 0;
-	}
-
-	.switch.on {
-		background-color: var(--color-primary);
-	}
-
-	.switch:disabled {
-		opacity: 0.6;
-		cursor: default;
-	}
-
-	.knob {
-		position: absolute;
-		top: 3px;
-		left: 3px;
-		width: 16px;
-		height: 16px;
-		border-radius: 50%;
-		background-color: var(--color-text);
-		transition: transform 150ms;
-	}
-
-	.switch.on .knob {
-		transform: translateX(18px);
 	}
 
 	.stats {

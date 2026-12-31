@@ -25,16 +25,16 @@
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.9",
 		"@sveltejs/adapter-cloudflare": "^8.0.0",
-		"@sveltejs/kit": "^3.0.0",
+		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/node": "^26.6.6",
-		"mdsvex": "^0.12.8",
+		"mdsvex": "^1.1.0",
 		"sass-embedded": "^1.108.2",
 		"svelte": "^5.58.0",
 		"svelte-check": "^4.7.8",
 		"typescript": "^6.0.3",
 		"vite": "^8.3.6",
-		"wrangler": "^4.158.0"
+		"wrangler": "^4.177.0"
 	},
 	"dependencies": {
 		"@floating-ui/dom": "^1.8.0",

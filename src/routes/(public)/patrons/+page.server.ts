@@ -1,6 +1,7 @@
 import { definePageMetaTags } from 'svelte-meta-tags';
 
 import type { PageServerLoad } from './$types';
+import { loadPatronsWithProfiles } from './patrons.server';
 import { createServerApi } from '#lib/server/api';
 
 export const load: PageServerLoad = async ({ depends, request, fetch }) => {
@@ -18,8 +19,10 @@ export const load: PageServerLoad = async ({ depends, request, fetch }) => {
 	});
 
 	const api = createServerApi({ request, fetch });
-	const patrons = await api.getPatrons().catch(() => null);
-	const donations = await api.getDonations().catch(() => null);
+	const [patrons, donations] = await Promise.all([
+		loadPatronsWithProfiles(api),
+		api.getDonations().catch(() => null)
+	]);
 
 	return {
 		...pageMetaTags,

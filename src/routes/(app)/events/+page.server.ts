@@ -30,6 +30,7 @@ export const load: PageServerLoad = async ({ parent, request, fetch, depends }) 
 
 	return {
 		...pageMetaTags,
-		eventsList
+		eventsList,
+		authId: auth.id
 	};
 };

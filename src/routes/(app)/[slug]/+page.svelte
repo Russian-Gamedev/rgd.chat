@@ -6,6 +6,7 @@ import ProfileHeader from './ProfileHeader.svelte';
 import ProfileLinks from './ProfileLinks.svelte';
 import ProfileSection from './ProfileSection.svelte';
 import Breadcrumb from '#lib/components/Breadcrumb.svelte';
+import { isSameProfile } from '#lib/utils/profile';
 
 let { data }: PageProps = $props();
 
@@ -21,7 +22,7 @@ $effect(() => {
 	}
 });
 
-const isOwnProfile = $derived(data.currentUser?.id === user?.id);
+const isOwnProfile = $derived(isSameProfile(data.currentUser, user));
 
 const links = $derived(user.info?.links ?? []);
 const projects = []; /// TODO: Fetch projects

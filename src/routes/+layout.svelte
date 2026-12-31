@@ -60,7 +60,6 @@ const organizationSchema = {
   <link rel="icon" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content={themeColor} />
-  <meta name="robots" content="index, follow" />
   <meta name="language" content="Russian" />
   <link rel="alternate" href="https://rgd.chat" hreflang="ru" />
   <link rel="alternate" href="https://rgd.chat" hreflang="x-default" />

@@ -3,6 +3,7 @@ import type { User } from '#lib/api/api.type';
 import { IconLogout } from '#lib/assets/icons/index';
 import { logout } from '#lib/auth/auth.actions';
 import Badge from '#lib/components/Badge.svelte';
+import { defaultAvatarUrl } from '#lib/utils/profile';
 
 type ProfileHeaderProps = {
 	user: User;
@@ -18,7 +19,14 @@ const tags = $derived(user.tags ?? []);
 </script>
 
 <div style:background-image={`url(${bannerImage})`} style:background-color={bannerColor} class="header">
-	<img src={user.avatarUrl} alt={user.nickname ?? user.username} class="avatar" />
+	<img
+		src={user.avatarUrl}
+		alt={user.nickname ?? user.username}
+		class="avatar"
+		onerror={(event) => {
+			(event.currentTarget as HTMLImageElement).src = defaultAvatarUrl(user.id);
+		}}
+	/>
 	<div class="info">
 		<div class="tags">
 			{#each tags as tag}

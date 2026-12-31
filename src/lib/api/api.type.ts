@@ -40,6 +40,8 @@ export type Patron = {
 	};
 };
 
+export type ProfileVisibilityMap = Record<string, boolean>;
+
 export type Donation = {
 	username: string;
 	avatar_url: string;
@@ -86,6 +88,7 @@ export type User = {
 	activeStreak: number;
 	maxActiveStreak: number;
 	activityPublic: boolean;
+	profilePublic: boolean;
 	permissions: Permissions;
 	tags: UserTag[];
 };
@@ -131,12 +134,18 @@ export type GuildEventListItem = {
 	author: GuildEventAuthor;
 };
 
-export type AddEventResponse = {
+export type EventWriteResponse = {
 	id: string;
 	event: GuildEventName;
 	message: string;
 	attachments: string[] | null;
 	balance_after: string;
+};
+
+export type UpdateEventPayload = {
+	event: GuildEventName;
+	message: string;
+	attachments: string[];
 };
 
 export type UserTag = {
@@ -164,6 +173,7 @@ export type UpdateProfilePayload = {
 	birthDate?: string | null;
 	info?: UpdateProfileInfo;
 	activityPublic?: boolean;
+	profilePublic?: boolean;
 };
 
 export type ActivityDay = {

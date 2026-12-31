@@ -1,8 +1,8 @@
 import type {
 	ActivityOverview,
-	AddEventResponse,
 	AddMotdResponse,
 	DonationsPage,
+	EventWriteResponse,
 	GolderImportResult,
 	GolderListParams,
 	GolderMedia,
@@ -14,6 +14,8 @@ import type {
 	MembersStats,
 	MotdListItem,
 	Patron,
+	ProfileVisibilityMap,
+	UpdateEventPayload,
 	UpdateProfilePayload,
 	User,
 	UserActivity,
@@ -105,9 +107,16 @@ export function createApi(options: ApiOptions) {
 			return request<GuildEventListItem[]>('/events/list');
 		},
 		addEvent(event: GuildEventName, message: string, attachments?: string[]) {
-			return request<AddEventResponse>('/events', {
+			return request<EventWriteResponse>('/events', {
 				method: 'POST',
 				body: JSON.stringify({ event, message, attachments }),
+				headers: { 'Content-Type': 'application/json' }
+			});
+		},
+		updateEvent(id: string, payload: UpdateEventPayload) {
+			return request<EventWriteResponse>(`/events/${id}`, {
+				method: 'PATCH',
+				body: JSON.stringify(payload),
 				headers: { 'Content-Type': 'application/json' }
 			});
 		},
@@ -116,6 +125,15 @@ export function createApi(options: ApiOptions) {
 		},
 		getUser(user: string) {
 			return request<User>(`/users/${user}`);
+		},
+		getProfilesVisibility(ids: string[]): Promise<ProfileVisibilityMap> {
+			if (ids.length === 0) {
+				return Promise.resolve({});
+			}
+
+			const query = new URLSearchParams({ ids: ids.join(',') });
+
+			return request<ProfileVisibilityMap>(`/users/visibility?${query}`);
 		},
 		updateMe(payload: UpdateProfilePayload) {
 			return request<User>('/users/me', {
