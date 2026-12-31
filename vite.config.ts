@@ -39,9 +39,10 @@ function fixSsrOptimizeDeps(): Plugin {
 
 export default defineConfig({
 	plugins: [
+		// mdsvex 1.x is a Vite plugin, not a Svelte preprocessor — it must run before sveltekit.
+		mdsvex({ extensions: ['.svx'] }),
 		sveltekit({
-			preprocess: [vitePreprocess(), mdsvex()],
-			extensions: ['.svelte', '.svx'],
+			preprocess: vitePreprocess(),
 			adapter: adapter()
 		}),
 		fixSsrOptimizeDeps()
