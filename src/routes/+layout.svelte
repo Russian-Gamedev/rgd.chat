@@ -10,8 +10,10 @@ import { page } from '$app/state';
 import type { LayoutProps } from './$types';
 import Navbar from './navbar.svelte';
 import DiscordComponentEmbed from '#lib/components/DiscordComponentEmbed.svelte';
+import Snowfall from '#lib/components/Snowfall.svelte';
 import SnackbarViewport from '#lib/components/snackbar/SnackbarViewport.svelte';
 import { buildPageEmbed } from '#lib/discord/component-embed';
+import { watchFeatureFlag } from '#lib/rybbit';
 import {
 	SITE_DESCRIPTION,
 	SITE_LOGO,
@@ -28,6 +30,12 @@ onNavigate((navigation) => {
 });
 
 let { children, data }: LayoutProps = $props();
+
+let snowfallEnabled = $state(false);
+
+watchFeatureFlag('snowfall', (enabled) => {
+	snowfallEnabled = enabled;
+});
 
 const metaTags = $derived(deepMerge(data.baseMetaTags, page.data.pageMetaTags));
 const themeColor = $derived(data.themeColor);
@@ -67,6 +75,9 @@ const organizationSchema = {
 </svelte:head>
 
 <div class="root">
+  {#if snowfallEnabled}
+    <Snowfall />
+  {/if}
   <Navbar />
   <main>
     {@render children()}
